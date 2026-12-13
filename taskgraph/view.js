@@ -95,6 +95,9 @@ View.new = function (deps) {
     by: undefined,
     drag: undefined,
     shown: { k: 1, bx: 0, by: 0, w: 0, h: 0 },
+    // Card ids on screen last draw, so a card that appears off-screen can be panned into view.
+    seen: {},
+    seenInit: false,
     rootId: undefined,
     folded: {},
     expanded: {},
@@ -229,6 +232,16 @@ View.new = function (deps) {
     dotsImage = image;
     dotsKey = key;
     return image;
+  }
+
+  /** Geometry-only signature of a layout's connectors: same drawing, same key, whatever poll produced it. */
+  function edgeSignature(layout) {
+    let hash = 5381;
+    const text = layout.edges.map((edge) => edge.d).join("");
+    for (let i = 0; i < text.length; i++) {
+      hash = ((hash << 5) + hash + text.charCodeAt(i)) | 0;
+    }
+    return layout.width + "x" + layout.height + ":" + layout.edges.length + ":" + hash;
   }
 
   function edgesImage(layout, k, key, dots) {
@@ -432,12 +445,23 @@ View.new = function (deps) {
       state.bx = undefined;
       state.by = undefined;
       state.drag = undefined;
+      state.seen = {};
+      state.seenInit = false;
+      state.lastFitKey = undefined;
     }
     const fit = Graph.fitView(layout, { width: viewW, height: viewH });
+    const fitKey = viewW + "x" + viewH + ":" + layout.width + "x" + layout.height + ":" + layout.cards.length;
+    const changed = state.lastFitKey !== undefined && state.lastFitKey !== fitKey;
+    state.lastFitKey = fitKey;
     if (!state.touched && prefs().autofit !== false) {
       return fit;
     }
     if (state.k === undefined) {
+      state.k = fit;
+    }
+    // Responsive even after zoom/pan: when the panel or the graph itself changed, never stay zoomed past the
+    // fit that shows every card whole (no cut cards in either camera). A zoom with no change in between holds.
+    if (changed && state.k > fit) {
       state.k = fit;
     }
     return state.k;
@@ -462,7 +486,7 @@ View.new = function (deps) {
     if (grid) {
       children.push(ui.image({ image: grid, pin: { left: 0, top: 0 }, w: worldW, h: worldH, fit: "fill" }));
     }
-    const image = edgesImage(layout, 1, `${derivedKey}:1:${scheme}:${theme.Current().id}:n`, false);
+    const image = edgesImage(layout, 1, `${edgeSignature(layout)}:1:${scheme}:${theme.Current().id}:n`, false);
     if (image) {
       children.push(ui.image({ image: image, pin: { left: ox, top: oy }, w: layout.width, h: layout.height, fit: "fill" }));
     }
@@ -586,25 +610,62 @@ View.new = function (deps) {
   function surfaceBody(layout, props, viewW, viewH, k) {
     const cw = layout.width * k;
     const ch = layout.height * k;
+    const currentIds = {};
+    for (const card of layout.cards) {
+      currentIds[card.id] = true;
+    }
+    const fresh = [];
+    if (state.seenInit) {
+      for (const card of layout.cards) {
+        if (!state.seen[card.id]) {
+          fresh.push(card);
+        }
+      }
+    }
+    state.seen = currentIds;
+    state.seenInit = true;
     let bx = state.bx;
     let by = state.by;
     if (!state.touched || bx === undefined || by === undefined) {
       bx = (viewW - cw) / 2;
       by = Math.max(12, (viewH - ch) / 2);
+    } else {
+      // The reader moved the camera: keep their zoom, but never strand the graph. A resize recentres a graph
+      // that fits the new size and re-clamps one that does not; a new card outside the viewport is panned into
+      // view at the same zoom, and if still no card shows, the nearest one is.
+      const resized = state.shown.w !== viewW || state.shown.h !== viewH || state.shown.k !== k;
+      if (resized && cw <= viewW && ch <= viewH) {
+        bx = (viewW - cw) / 2;
+        by = Math.max(12, (viewH - ch) / 2);
+      }
+      [bx, by] = clampCamera(bx, by, k, layout.width, layout.height, viewW, viewH);
+      const outside = fresh.filter((card) => !Graph.cardFullyVisible(bx, by, k, card, viewW, viewH));
+      if (outside.length > 0) {
+        const target = Graph.nearestCard(bx, by, k, outside, viewW, viewH);
+        [bx, by] = Graph.panToShow(bx, by, k, target, viewW, viewH);
+        [bx, by] = clampCamera(bx, by, k, layout.width, layout.height, viewW, viewH);
+      }
+      if (layout.cards.length > 0 && !Graph.anyCardFullyVisible(bx, by, k, layout.cards, viewW, viewH)) {
+        const target = Graph.nearestCard(bx, by, k, layout.cards, viewW, viewH);
+        [bx, by] = Graph.panToShow(bx, by, k, target, viewW, viewH);
+      }
+      state.bx = bx;
+      state.by = by;
     }
     state.shown = { k: k, bx: bx, by: by, w: viewW, h: viewH, lw: layout.width, lh: layout.height };
     const scheme = theme.IsDark() ? "d" : "l";
     const children = [];
     // The dot grid is one viewport (plus a cell) wide and slides by the pan modulo a cell, so it never re-rasterizes.
-    const gw = Math.ceil(viewW + 2 * GRID);
-    const gh = Math.ceil(viewH + 2 * GRID);
+    const gw = Math.ceil((viewW + 2 * GRID) / 64) * 64;
+    const gh = Math.ceil((viewH + 2 * GRID) / 64) * 64;
     const grid = dotsBackdrop(gw, gh, `${gw}:${gh}:${scheme}:${theme.Current().id}`);
     if (grid) {
       const gx = (((bx % GRID) + GRID) % GRID) - GRID;
       const gy = (((by % GRID) + GRID) % GRID) - GRID;
       children.push(ui.image({ image: grid, pin: { left: gx, top: gy }, w: gw, h: gh, fit: "fill" }));
     }
-    const image = edgesImage(layout, k, `${derivedKey}:${k}:${scheme}:${theme.Current().id}:n`, false);
+    const rk = Math.max(0.05, Math.round(k * 20) / 20);
+    const image = edgesImage(layout, rk, `${edgeSignature(layout)}:${rk}:${scheme}:${theme.Current().id}:n`, false);
     if (image) {
       children.push(ui.image({ image: image, pin: { left: bx, top: by }, w: cw, h: ch, fit: "fill" }));
     }
@@ -650,7 +711,8 @@ View.new = function (deps) {
     const oy = Math.max(12, (viewH - ch) / 2);
     const children = [];
     const scheme = theme.IsDark() ? "d" : "l";
-    const image = edgesImage(layout, k, `${derivedKey}:${k}:${scheme}:${theme.Current().id}:n`, false);
+    const rk = Math.max(0.05, Math.round(k * 20) / 20);
+    const image = edgesImage(layout, rk, `${edgeSignature(layout)}:${rk}:${scheme}:${theme.Current().id}:n`, false);
     if (image) {
       children.push(ui.image({ image: image, pin: { left: ox, top: oy }, w: cw, h: ch, fit: "fill" }));
     }

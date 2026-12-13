@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.3.3 - 2026-12-13
+
+- **No cut cards in either camera.** When the panel resizes or the graph grows, the zoom is pulled back to the
+  whole-graph fit even after zooming or panning (the scroll fallback included), so every card stays whole on
+  screen; a zoom still holds until the next resize or new node.
+
+## 0.3.2 - 2026-12-13
+
+- **Very responsive, and fast.** Auto-fit now shrinks to 0.4 so the whole graph fits the panel on resize or when
+  nodes appear (no more half-cut cards at the readable floor); a new node straddling an edge is panned wholly
+  into view, and one whole card is always on screen. The connector raster is cached by layout geometry at a
+  quantized zoom and the dot grid by 64 pt buckets, so resize drags and polls do not re-rasterize every frame.
+
+## 0.3.1 - 2026-12-13
+
+- **The graph never leaves the panel.** With the surface camera, resizing the window recentres a moved graph that
+  fits or re-clamps one that does not, a new node that appears off-screen is panned into view at the current zoom,
+  and at least one card is always visible (the Luau tree's resize clamp, down on every draw).
+
 ## 0.3.0 - 2026-12-10
 
 - **Evolve reviewers are not subagents.** Sessions marked `metadata.evolve.reviewer` (the Evolve plugin's hidden

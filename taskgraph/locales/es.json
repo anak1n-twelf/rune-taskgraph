@@ -77,7 +77,7 @@
   "settings.fold": "Plegar completados",
   "settings.fold.description": "Agrupa los subagentes terminados en una tarjeta por padre; púlsala para abrir el grupo.",
   "settings.autofit": "Seguir tareas nuevas",
-  "settings.autofit.description": "Reajusta el grafo cuando aparecen tareas o cambia el panel, hasta que hagas zoom.",
+  "settings.autofit.description": "Reajusta cuando aparecen tareas o cambia el panel, hasta que hagas zoom. Después el grafo permanece en pantalla y las tareas nuevas se desplazan a la vista.",
   "settings.section.open": "Apertura",
   "settings.autoOpen": "Abrir Tareas cuando empieza un subagente",
   "settings.autoOpen.description": "Cuando la conversación que ves lanza un subagente nuevo, muestra la pestaña Tareas en el panel lateral. Si estás leyendo otra pestaña ahí, no te la quita.",

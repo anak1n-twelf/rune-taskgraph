@@ -305,12 +305,95 @@ Graph.layoutCards = function layoutCards(root, viewWidth) {
   return run(root, 1);
 };
 
-/** Auto-fit: fill the panel up to 1.3x, never under the readable 0.78 (0.4 in a short pane). */
+/** Auto-fit: fill the panel up to 1.3x, shrinking to 0.4 when the whole graph must fit (bands still wrap near the readable FIT_MIN). */
 Graph.fitView = function fitView(content, view) {
   const innerW = Math.max(1, content.width - 2 * PAD);
   const innerH = Math.max(1, content.height - 2 * PAD);
-  const floor = view.height < 260 ? 0.4 : FIT_MIN;
-  return Math.max(floor, Math.min((view.width - 48) / innerW, (view.height - 48) / innerH, 1.3));
+  return Math.max(0.4, Math.min((view.width - 48) / innerW, (view.height - 48) / innerH, 1.3));
+};
+
+/** A card's rect on screen for a camera at (bx, by) with zoom k: screen = (bx, by) + k * world. */
+Graph.cardRect = function cardRect(bx, by, k, card) {
+  const left = bx + card.x * k;
+  const top = by + card.y * k;
+  return { left: left, top: top, right: left + CARD_W * k, bottom: top + card.height * k };
+};
+
+function intersects(bx, by, k, card, viewW, viewH) {
+  const r = Graph.cardRect(bx, by, k, card);
+  return r.right > 0 && r.left < viewW && r.bottom > 0 && r.top < viewH;
+}
+
+/** Whether at least one of these cards is (even partly) inside a viewW by viewH viewport. */
+Graph.anyCardVisible = function anyCardVisible(bx, by, k, cards, viewW, viewH) {
+  for (const card of cards) {
+    if (intersects(bx, by, k, card, viewW, viewH)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/** Whether this card lies whole inside a viewW by viewH viewport (straddling an edge is not enough). */
+Graph.cardFullyVisible = function cardFullyVisible(bx, by, k, card, viewW, viewH) {
+  const r = Graph.cardRect(bx, by, k, card);
+  return r.left >= 0 && r.top >= 0 && r.right <= viewW && r.bottom <= viewH;
+};
+
+/** Whether at least one of these cards lies whole inside the viewport. */
+Graph.anyCardFullyVisible = function anyCardFullyVisible(bx, by, k, cards, viewW, viewH) {
+  for (const card of cards) {
+    if (Graph.cardFullyVisible(bx, by, k, card, viewW, viewH)) {
+      return true;
+    }
+  }
+  return false;
+};
+
+/**
+ * The card needing the least pan to enter the viewport (0 when already partly inside): the sum of the
+ * distances it sits beyond each edge. Undefined for an empty list.
+ */
+Graph.nearestCard = function nearestCard(bx, by, k, cards, viewW, viewH) {
+  let best;
+  let bestDistance = Infinity;
+  for (const card of cards) {
+    const r = Graph.cardRect(bx, by, k, card);
+    const dx = Math.max(0, -r.right, r.left - viewW);
+    const dy = Math.max(0, -r.bottom, r.top - viewH);
+    const distance = dx + dy;
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      best = card;
+    }
+  }
+  return best;
+}
+
+/**
+ * The camera origin after the smallest pan that shows this card whole (12 pt margin), or, when the scaled
+ * card is larger than the viewport, with its top-left at that margin. Returns [bx, by].
+ */
+Graph.panToShow = function panToShow(bx, by, k, card, viewW, viewH) {
+  const margin = 12;
+  const r = Graph.cardRect(bx, by, k, card);
+  let nextBx = bx;
+  let nextBy = by;
+  if (r.right - r.left >= viewW - 2 * margin) {
+    nextBx += margin - r.left;
+  } else if (r.left < margin) {
+    nextBx += margin - r.left;
+  } else if (r.right > viewW - margin) {
+    nextBx += viewW - margin - r.right;
+  }
+  if (r.bottom - r.top >= viewH - 2 * margin) {
+    nextBy += margin - r.top;
+  } else if (r.top < margin) {
+    nextBy += margin - r.top;
+  } else if (r.bottom > viewH - margin) {
+    nextBy += viewH - margin - r.bottom;
+  }
+  return [nextBx, nextBy];
 };
 
 module.exports = Graph;

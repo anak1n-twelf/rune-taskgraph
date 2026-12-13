@@ -77,7 +77,7 @@
   "settings.fold": "Fold completed",
   "settings.fold.description": "Group finished subagents into one card per parent; click it to open the group.",
   "settings.autofit": "Follow new tasks",
-  "settings.autofit.description": "Re-fit the graph when tasks appear or the panel resizes, until you zoom.",
+  "settings.autofit.description": "Re-fit when tasks appear or the panel resizes, until you zoom. After that the graph stays on screen and new tasks are panned into view.",
   "settings.section.open": "Opening",
   "settings.autoOpen": "Open Tasks when a subagent starts",
   "settings.autoOpen.description": "When the conversation on screen launches a new subagent, show the Tasks tab in the side panel. A tab you are reading there stays put.",
