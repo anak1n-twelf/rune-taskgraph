@@ -74,7 +74,7 @@ Source: https://github.com/anak1n-twelf/rune-taskgraph (latest release)
 Target: %APPDATA%\rune-opencode\plugins\taskgraph
 
 1. Read the latest release with the GitHub API. Pick the asset named taskgraph-*.zip and download it to a temp folder.
-2. Check that the zip contains taskgraph/plugin.toml and taskgraph/init.luau, and read the version from plugin.toml.
+2. Check that the zip contains taskgraph/plugin.toml and taskgraph/init.js, and read the version from plugin.toml.
 3. If the target exists and is a junction or reparse point, stop and tell me: that is a development checkout and I
    should update it with git pull instead. Do not replace it.
 4. If the target exists as a normal folder, copy it to %APPDATA%\rune-opencode\plugin-backups\taskgraph-<timestamp> first.
@@ -106,7 +106,7 @@ script can read the release, or download the zip by hand from the Releases page.
 
 | Path | What it is |
 | --- | --- |
-| `taskgraph/` | The plugin: `plugin.toml`, the JavaScript and Luau trees, locales, README (EN/ES), CHANGELOG |
+| `taskgraph/` | The plugin: `plugin.toml`, JS modules, locales, README (EN/ES), CHANGELOG |
 | `taskgraph/init.js` · `init.luau` | Window half: panel, page, commands, settings, popover |
 | `taskgraph/family.js` | Reads the session tree: parent links, agents, models and states |
 | `taskgraph/hierarchy.js` | Turns the session list into nodes, order and fold state |
@@ -135,7 +135,7 @@ Use a different `-Root` per run. Add `-Exe D:/path/to/opencode-desktop.exe` for 
 replaces the OpenCode background service while it runs, so do not run it from inside the app you are using.
 
 There are no automated UI tests: load the plugin and look at the app. Every module ships twice, `.js` for Rune dev-1391
-and later and `.luau` for 1.13 builds; a change goes in both, and every user-facing string goes in both locales.
+and later; every user-facing string goes in both locales.
 
 ## License
 

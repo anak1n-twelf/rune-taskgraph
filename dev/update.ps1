@@ -84,7 +84,7 @@ Expand-Archive -Path $zip -DestinationPath $tmp -Force
 
 $staged = Join-Path $tmp $id
 if (-not (Test-Path (Join-Path $staged "plugin.toml"))) { throw "The release does not contain $id/plugin.toml." }
-if (-not (Test-Path (Join-Path $staged "init.luau"))) { throw "The release does not contain $id/init.luau." }
+if (-not (Test-Path (Join-Path $staged "init.js"))) { throw "The release does not contain $id/init.js." }
 
 $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
 $backups = Join-Path (Split-Path $PluginsDir -Parent) "plugin-backups"
