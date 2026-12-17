@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.4 - 2026-12-17
+
+- **Installer and updater point at `init.js`.** The README agent-install prompt and `dev/update.ps1` now check for
+  `taskgraph/init.js` instead of the retired `init.luau`, `plugin.schema.json` expects `.js` entry modules, and the
+  repo docs drop their last Luau references. No plugin code changed in this release.
+
 ## 0.3.3 - 2026-12-13
 
 - **No cut cards in either camera.** When the panel resizes or the graph grows, the zoom is pulled back to the

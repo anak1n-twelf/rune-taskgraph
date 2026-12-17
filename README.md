@@ -99,15 +99,15 @@ powershell -ExecutionPolicy Bypass -File dev/update.ps1
 ```
 
 It downloads the latest release, backs up the installed folder, replaces it and prints the reload step. It refuses to
-replace a junction (the development setup). This repository is private: set `GITHUB_TOKEN` (or pass `-Token`) so the
-script can read the release, or download the zip by hand from the Releases page.
+replace a junction (the development setup). Releases are public; if GitHub rate-limits the API, set `GITHUB_TOKEN`
+(or pass `-Token`), or download the zip by hand from the Releases page.
 
 ## Repository layout
 
 | Path | What it is |
 | --- | --- |
 | `taskgraph/` | The plugin: `plugin.toml`, JS modules, locales, README (EN/ES), CHANGELOG |
-| `taskgraph/init.js` · `init.luau` | Window half: panel, page, commands, settings, popover |
+| `taskgraph/init.js` | Window half: panel, page, commands, settings, popover |
 | `taskgraph/family.js` | Reads the session tree: parent links, agents, models and states |
 | `taskgraph/hierarchy.js` | Turns the session list into nodes, order and fold state |
 | `taskgraph/graph.js` · `view.js` | The two renderings: tree and card graph |
@@ -134,7 +134,7 @@ powershell -ExecutionPolicy Bypass -File dev/check.ps1 -Only taskgraph -Root "$e
 Use a different `-Root` per run. Add `-Exe D:/path/to/opencode-desktop.exe` for the daily build. The isolated instance
 replaces the OpenCode background service while it runs, so do not run it from inside the app you are using.
 
-There are no automated UI tests: load the plugin and look at the app. Every module ships twice, `.js` for Rune dev-1391
+There are no automated UI tests: load the plugin and look at the app. Every module is JavaScript for Rune dev-1391
 and later; every user-facing string goes in both locales.
 
 ## License
