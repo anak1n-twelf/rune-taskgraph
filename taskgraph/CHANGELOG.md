@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.5 - 2026-12-18
+
+- **Official OpenCode Desktop 2.6+ keeps the plugin camera.** Official hosts on contract 1.22 ship a 2D vector `ui.canvas`
+  alongside `ui.chart`; the plugin now uses the host pan/zoom camera only where `ui.canvas` is the fork's (no
+  `ui.chart`) and routes official hosts to the `ui.surface` camera, so the graph no longer lands in a corner without
+  pan, zoom or toolbar zoom controls. Thanks to @giannisCKS for the report and fix in #2.
+- **Smooth panning and zooming on `ui.surface`.** The layout cache no longer rebuilds on every pointer event (folds
+  carry their own counter), the connector SVG is cached once per layout as a raster capped at 1.5× and scaled by the GPU,
+  the dot grid is rasterized at 1× up to 1600 px, wheel and drag repaints coalesce in a 24 ms task, and off-screen cards are culled
+  (±48 px). Batched wheel events now accumulate instead of overwriting each other, and sub-pixel scroll deltas are
+  no longer dropped.
+
 ## 0.3.4 - 2026-12-17
 
 - **Installer and updater point at `init.js`.** The README agent-install prompt and `dev/update.ps1` now check for
