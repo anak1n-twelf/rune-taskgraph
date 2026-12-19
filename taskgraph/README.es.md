@@ -23,6 +23,11 @@ de OpenCode y dibuja ese árbol en un panel **Tasks**:
 - **Dos vistas.** Árbol para la forma del trabajo, tarjetas para el contenido de cada tarea.
 - **Seguimiento.** Las tareas nuevas pueden entrar en vista, las ramas terminadas se pliegan y el panel puede abrirse
   solo cuando arranca un subagente.
+- **En el composer.** Cuando la sesión tiene subagentes, una tira compacta sobre el composer muestra cuántos hay y
+  cuántos están en curso, y abre el panel Tasks. Las menciones `@task:` listan los subagentes de la sesión, y
+  **Resumir subagentes** en el menú `+` del composer inserta un resumen de los terminados en el prompt.
+- **En la barra de título.** Mientras haya algún subagente en curso o fallido, una insignia compacta
+  "N en curso / M fallidos" abre el panel Tasks.
 
 Es una vista de solo lectura: nunca arranca, para ni edita una sesión.
 
@@ -42,10 +47,11 @@ plugin; desactivarlo deja ese store intacto.
 
 | Build | Qué carga | Notas |
 | --- | --- | --- |
-| Rune dev-1391 y posteriores | `init.js` y los módulos `.js` | El runtime de plugins es JavaScript (Psychoscript, CommonJS) |
+| Rune 1.22 (dev-1493) y posteriores | `init.js` y los módulos `.js` | Contrato de plugin 1.22; el runtime es JavaScript (Psychoscript, CommonJS) |
 | Rune 1.13 (Luau) | retirado el 2026-12-08 | el árbol `.luau` se eliminó; solo se distribuye `init.js` |
 
-Windows es la plataforma soportada. Usa solo APIs oficiales del host: `Sessions`, `Models`, el Store y `ui.*`.
+Windows es la plataforma soportada. Usa solo APIs oficiales del host: `Sessions`, `Models`, `Layout`, `Composer`, el
+Store, `ui.*`, slots, menús y el proveedor de menciones `@`.
 
 ## Comandos y ajustes
 
@@ -55,6 +61,9 @@ Windows es la plataforma soportada. Usa solo APIs oficiales del host: `Sessions`
 | Task graph settings | `taskgraph.settings` | Salta a **Settings › Task graph** |
 | Panel Tasks | `taskgraph.tasks` | El grafo, sin lanzador |
 | Popover de detalle | `taskgraph.detail` | Un nodo: agente, modelo, prompt, estado y tiempos |
+| Composer `+` › Resumir subagentes | `taskgraph.summarize` | Inserta un resumen de los subagentes terminados en el composer |
+| Mención `@task:` | `taskgraph.subagents` | Lista los subagentes de la sesión cargada en el selector del composer |
+| Tira del composer / insignia de título | `taskgraph.composer-strip`, `taskgraph.titlebar-badge` | Abren el panel Tasks; solo se muestran si hay subagentes que informar |
 
 Ajustes:
 
@@ -63,6 +72,8 @@ Ajustes:
 - **Follow new tasks** — mantiene el nodo más nuevo en vista.
 - **Open Tasks when a subagent starts** — abre el panel con el primer hijo.
 - **Don't open on narrow windows** — no abrir solo cuando la ventana es pequeña.
+- **Mostrar la tira de subagentes encima del composer** — muestra u oculta la tira de `composer.before` (activada por defecto).
+- **Mostrar el contador de subagentes en la barra de título** — muestra u oculta la insignia de `titlebar.end` (activada por defecto).
 
 ## Cómo lee una sesión
 
@@ -88,7 +99,7 @@ sesión marcada como fallida es **fallido**. Nada se deduce del nombre ni del te
 ## Datos y privacidad
 
 El grafo se construye con la sesión que la app ya tiene abierta. El plugin guarda solo sus ajustes (vista, plegado,
-seguimiento, apertura automática) en el store de plugins de Rune. No escribe archivos, no guarda historial y no envía
+seguimiento, apertura automática, visibilidad de la tira y la insignia) en el store de plugins de Rune. No escribe archivos, no guarda historial y no envía
 nada a ningún sitio.
 
 ## Problemas

@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.4.2 - 2026-12-18
+
+- **Smooth dragging on the official host.** Wheel and drag repaints now schedule with `task.defer` (at the end of
+  the event batch, before the frame) instead of a 24 ms delay, so panning follows the display refresh rate up to
+  240 Hz and no longer sits at ~40 fps with a 24 ms lag. The card layer is built in world coordinates inside a
+  pinned, clipped box at the camera offset and memoized by layout data, zoom, selected session, theme and locale:
+  while the zoom does not change, a drag only moves the box and rebuilds no card.
+
+## 0.4.1 - 2026-12-18
+
+- **Switches for the composer strip and the titlebar badge.** Settings › Task graph gains **Show the subagent strip
+  above the composer** and **Show the subagent counter in the title bar**, both on by default (stored settings without
+  the new keys keep them visible). Toggling a switch shows or hides that contribution immediately, without a reload.
+
+## 0.4.0 - 2026-12-18
+
+- **Contract 1.22.** The plugin now declares `contract = "1.22"` and uses the host slots, menus and mention providers
+  added in 1.22. Each new contribution is guarded so a host that rejects it leaves the rest of the plugin loading; no
+  new capability is needed.
+- **Subagent strip above the composer.** `composer.before` shows a compact "N subagents · M running" strip when the
+  session has subagents and opens the Tasks panel on press; it renders nothing otherwise.
+- **`@task:` mentions.** A mention provider lists the session's subagents already loaded in memory (synchronous, at
+  most 32 items), with their state and agent as description.
+- **Summarize subagents.** The composer's `+` menu gains **Summarize subagents**, which inserts a plain-text summary
+  of the finished subagents (title, state, prompt and newest reply previews) into the active composer.
+- **Titlebar badge.** `titlebar.end` shows "N running / M failed" while any subagent is running or failed and opens
+  the Tasks panel on press.
+
 ## 0.3.5 - 2026-12-18
 
 - **Official OpenCode Desktop 2.6+ keeps the plugin camera.** Official hosts on contract 1.22 ship a 2D vector `ui.canvas`

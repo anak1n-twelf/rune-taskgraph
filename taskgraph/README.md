@@ -24,6 +24,11 @@ OpenCode server and draws that tree in a **Tasks** panel:
 - **Two views.** Tree for the shape of the work, cards for the content of each task.
 - **Follow.** New tasks can be brought into view, completed branches can fold, and the panel can open itself when a
   subagent starts.
+- **In the composer.** When the session has subagents, a compact strip above the composer shows how many exist and
+  how many are running, and opens the Tasks panel. `@task:` mentions list the session's subagents, and **Summarize
+  subagents** in the composer's `+` menu inserts a summary of the finished ones into the prompt.
+- **In the titlebar.** While any subagent is running or failed, a compact "N running / M failed" badge opens the
+  Tasks panel.
 
 It is a read-only view: it never starts, stops or edits a session.
 
@@ -43,11 +48,11 @@ plugin store; disabling it leaves that store untouched.
 
 | Build | What loads | Notes |
 | --- | --- | --- |
-| Rune dev-1391 and later | `init.js` and the `.js` modules | The plugin runtime is JavaScript (Psychoscript, CommonJS) |
+| Rune 1.22 (dev-1493) and later | `init.js` and the `.js` modules | Plugin contract 1.22; the runtime is JavaScript (Psychoscript, CommonJS) |
 | Rune 1.13 (Luau) | retired 2026-12-08 | the `.luau` tree was removed; only `init.js` ships |
 
-Windows is the supported platform. The plugin uses official host APIs only: `Sessions`, `Models`, the Store and
-`ui.*`.
+Windows is the supported platform. The plugin uses official host APIs only: `Sessions`, `Models`, `Layout`,
+`Composer`, the Store, `ui.*`, slots, menus and the `@` mention provider.
 
 ## Commands and settings
 
@@ -57,6 +62,9 @@ Windows is the supported platform. The plugin uses official host APIs only: `Ses
 | Task graph settings | `taskgraph.settings` | Jumps to **Settings › Task graph** |
 | Tasks panel | `taskgraph.tasks` | The graph itself, no launcher |
 | Detail popover | `taskgraph.detail` | One node: agent, model, prompt, state and timing |
+| Composer `+` › Summarize subagents | `taskgraph.summarize` | Inserts a summary of finished subagents into the composer |
+| `@task:` mention | `taskgraph.subagents` | Lists the loaded session's subagents in the composer picker |
+| Composer strip / titlebar badge | `taskgraph.composer-strip`, `taskgraph.titlebar-badge` | Open the Tasks panel; shown only with subagents to report |
 
 Settings:
 
@@ -65,6 +73,8 @@ Settings:
 - **Follow new tasks** — keep the newest node in view.
 - **Open Tasks when a subagent starts** — open the panel on the first child.
 - **Don't open on narrow windows** — skip the automatic open when the window is small.
+- **Show the subagent strip above the composer** — show or hide the `composer.before` strip (on by default).
+- **Show the subagent counter in the title bar** — show or hide the `titlebar.end` badge (on by default).
 
 ## How it reads a session
 
@@ -95,7 +105,7 @@ Nothing is inferred from the name of a task or from its text.
 ## Data and privacy
 
 The graph is built from the session the app already has open. The plugin stores only its own settings (view, fold,
-follow, auto-open) in Rune's plugin store. It writes no files, keeps no history and sends nothing anywhere.
+follow, auto-open, strip and badge visibility) in Rune's plugin store. It writes no files, keeps no history and sends nothing anywhere.
 
 ## Troubleshooting
 

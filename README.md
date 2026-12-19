@@ -6,7 +6,7 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/anak1n-twelf/rune-taskgraph?label=release)](https://github.com/anak1n-twelf/rune-taskgraph/releases/latest)
-[![OpenCode Rune](https://img.shields.io/badge/OpenCode%20Rune-1.13%2B-6f42c1)](https://github.com/anomalyco/opencode-rune)
+[![OpenCode Rune](https://img.shields.io/badge/OpenCode%20Rune-1.22%2B-6f42c1)](https://github.com/anomalyco/opencode-rune)
 [![Platform](https://img.shields.io/badge/platform-Windows-2ea44f)](taskgraph/README.md#compatibility)
 
 [Feature tour](#feature-tour) · [Install](#install) · [Install with an agent](#install-with-an-agent) · [Updating](#updating) · [Repository](#repository-layout) · [Docs](#project-docs) · [Español](taskgraph/README.es.md)
@@ -60,7 +60,7 @@ by itself, and it can open **Tasks** when a subagent starts if you want to watch
 3. Open a session with subagents and run **Open task graph** from the palette (`Ctrl+Alt+Shift+T`), or let it open
    itself with **Open Tasks when a subagent starts**.
 
-Requirements: **Windows**, **OpenCode Rune 1.13+**. Full guide, module table and troubleshooting in
+Requirements: **Windows**, **OpenCode Rune 1.22+**. Full guide, module table and troubleshooting in
 [`taskgraph/README.md`](taskgraph/README.md).
 
 ## Install with an agent
