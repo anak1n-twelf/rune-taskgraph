@@ -1,6 +1,6 @@
 # Task graph — manual del plugin
 
-La jerarquía de subagentes de la sesión en pantalla, en vivo, como árbol o como grafo de tarjetas.
+La jerarquía de subagentes de la sesión en pantalla, en vivo, como grafo de tarjetas, árbol o línea de tiempo.
 
 - [Qué hace](#qué-hace)
 - [Instalar](#instalar) · [Desinstalar](#desinstalar)
@@ -14,15 +14,20 @@ La jerarquía de subagentes de la sesión en pantalla, en vivo, como árbol o co
 
 ## Qué hace
 
+![El panel Tasks](docs/images/panel.png)
+
 Una sesión que lanza subagentes es un árbol que el transcript no muestra. El plugin lee la sesión enrutada del servidor
 de OpenCode y dibuja ese árbol en un panel **Tasks**:
 
-- **Nodos.** La sesión principal y cada subagente debajo, con el agente, el modelo, la tarea, el uso de tokens y el tiempo transcurrido.
-- **Estados.** En marcha, esperando una herramienta, terminado y fallido, tomados de los mensajes y partes de la propia
-  sesión.
-- **Dos vistas.** Árbol para la forma del trabajo, tarjetas para el contenido de cada tarea.
-- **Seguimiento.** Las tareas nuevas pueden entrar en vista, las ramas terminadas se pliegan y el panel puede abrirse
-  solo cuando arranca un subagente.
+- **Nodos.** La sesión principal y cada subagente debajo, con el título de la tarea, el modelo, la vista previa del
+  prompt, el uso de tokens y el tiempo transcurrido; el popover de detalle añade el agente y el proveedor.
+- **Estados.** En curso, hecho, error, detenido e inactivo, tomados de la actividad en vivo y del resultado de la sesión.
+- **Dos vistas.** Árbol para la forma del trabajo, grafo para el contenido de cada tarea.
+- **Un botón hasta la conversación.** La flecha de una tarjeta o una fila entra en ese subagente en la misma pestaña,
+  igual que al pulsarlo en el chat; `Esc` vuelve a la sesión principal. Pulsar el nodo abre su detalle. En un host
+  sin `Tabs.Open`, **Abrir conversación**, en el detalle, usa el panel del plugin Side chat.
+- **Plegado y auto-ajuste.** Las ramas terminadas pueden plegarse en una tarjeta por padre, y el auto-ajuste sigue el
+  grafo hasta que haces zoom, después desplaza las tareas nuevas a la vista.
 - **En el composer.** Cuando la sesión tiene subagentes, una tira compacta sobre el composer muestra cuántos hay y
   cuántos están en curso, y abre el panel Tasks. Las menciones `@task:` listan los subagentes de la sesión, y
   **Resumir subagentes** en el menú `+` del composer inserta un resumen de los terminados en el prompt.
@@ -33,83 +38,104 @@ Es una vista de solo lectura: nunca arranca, para ni edita una sesión.
 
 ## Instalar
 
-1. Copia `taskgraph/` en `%APPDATA%\rune-opencode\plugins\taskgraph`, o pasa la carpeta padre con `--plugin-dir`
-   para una prueba de desarrollo. Nunca las dos cosas a la vez.
-2. Reinicia Rune si el panel no aparece y actívalo en **Settings › Extensions › Plugins › Task graph**.
-3. Abre una sesión con subagentes. El panel vive en la región lateral; **Open task graph** en la paleta lo abre.
+```sh
+opencode plugin add github:anak1n-twelf/rune-taskgraph#main
+```
+
+Con `#main`, OpenCode Desktop comprueba actualizaciones al arrancar y cada 24 horas, instala la nueva versión y recarga
+el plugin; si la nueva no carga, la anterior sigue funcionando. Sin `#main`, el plugin se queda en la versión instalada y
+`opencode plugin update` lo actualiza.
+
+Al primer arranque, OpenCode Desktop pide permiso para las capabilities que declara `plugin.toml`. Abre una sesión con
+subagentes. El panel vive en la región lateral; **Abrir grafo de tareas** en la paleta lo abre (`Ctrl+Alt+Shift+T`).
+
+Para desactivarlo sin desinstalar, usa **Settings › Extensions › Plugins** (el interruptor apaga solo la UI de
+escritorio; **Reload** lo recarga tras un fallo), o añade `-taskgraph` a `"plugins"` en `opencode.jsonc`.
+
+Instalación manual: clona este repositorio dentro de `~/.config/opencode/plugins/` (en Windows:
+`%USERPROFILE%\.config\opencode\plugins\`), o añade su ruta local a `"plugins"` en `~/.config/opencode/opencode.jsonc`.
 
 ### Desinstalar
 
-Desactívalo en **Settings › Extensions › Plugins** o borra la carpeta `taskgraph`. No guarda datos fuera del store del
-plugin; desactivarlo deja ese store intacto.
+Ejecuta `opencode plugin remove github:anak1n-twelf/rune-taskgraph#main`. En una instalación manual, borra la carpeta.
+No guarda datos fuera del store del plugin; desactivarlo deja ese store intacto.
 
 ## Compatibilidad
 
 | Build | Qué carga | Notas |
 | --- | --- | --- |
-| Rune 1.22 (dev-1493) y posteriores | `init.js` y los módulos `.js` | Contrato de plugin 1.22; el runtime es JavaScript (Psychoscript, CommonJS) |
-| Rune 1.13 (Luau) | retirado el 2026-12-08 | el árbol `.luau` se eliminó; solo se distribuye `init.js` |
+| OpenCode Desktop (contrato 1.22) y posteriores | `init.js` y los módulos `.js` | Contrato de plugin 1.22; el runtime es JavaScript (Psychoscript, CommonJS) |
+| OpenCode Rune 1.13 (Luau) | retirado el 2026-12-08 | el árbol `.luau` se eliminó; solo se distribuye `init.js` |
 
-Windows es la plataforma soportada. Usa solo APIs oficiales del host: `Sessions`, `Models`, `Layout`, `Composer`, el
-Store, `ui.*`, slots, menús y el proveedor de menciones `@`.
+Corre en Windows, macOS y Linux (probado en Windows); `plugin.toml` no declara ninguna restricción `os`. Usa solo APIs
+oficiales del host: `Sessions`, `Server`, `Layout`, `Tabs`, `Composer`, el Store, `ui.*`, paneles, slots, menús y el
+proveedor de menciones `@`.
 
 ## Comandos y ajustes
 
 | Elemento | Id | Qué hace |
 | --- | --- | --- |
-| Open task graph | `taskgraph.open` | Abre el panel en la región lateral (`Ctrl+Alt+Shift+T`) |
-| Task graph settings | `taskgraph.settings` | Salta a **Settings › Task graph** |
+| Abrir grafo de tareas | `taskgraph.open` | Abre el panel en la región lateral (`Ctrl+Alt+Shift+T`) |
+| Ajustes del grafo de tareas | `taskgraph.settings` | Salta a **Settings › Tareas** |
 | Panel Tasks | `taskgraph.tasks` | El grafo, sin lanzador |
-| Popover de detalle | `taskgraph.detail` | Un nodo: agente, modelo, prompt, estado y tiempos |
+| Popover de detalle | `taskgraph.detail` | Al pulsar una tarjeta o fila: agente, modelo, proveedor, prompt, estado y tiempos |
 | Composer `+` › Resumir subagentes | `taskgraph.summarize` | Inserta un resumen de los subagentes terminados en el composer |
 | Mención `@task:` | `taskgraph.subagents` | Lista los subagentes de la sesión cargada en el selector del composer |
 | Tira del composer / insignia de título | `taskgraph.composer-strip`, `taskgraph.titlebar-badge` | Abren el panel Tasks; solo se muestran si hay subagentes que informar |
 
 Ajustes:
 
-- **Default view** — `tree` o `cards`.
-- **Fold completed** — pliega las ramas cuyos subagentes terminaron.
-- **Follow new tasks** — mantiene el nodo más nuevo en vista.
-- **Open Tasks when a subagent starts** — abre el panel con el primer hijo.
-- **Don't open on narrow windows** — no abrir solo cuando la ventana es pequeña.
-- **Mostrar la tira de subagentes encima del composer** — muestra u oculta la tira de `composer.before` (activada por defecto).
-- **Mostrar el contador de subagentes en la barra de título** — muestra u oculta la insignia de `titlebar.end` (activada por defecto).
+- **Vista por defecto** — `graph`, `tree` o `time`.
+- **Plegar completados** — agrupa los subagentes terminados en una tarjeta por padre.
+- **Ajustar el grafo automáticamente** — reajusta cuando aparecen tareas o cambia el panel, hasta que haces zoom;
+  después las tareas nuevas se desplazan a la vista.
+- **Abrir Tareas cuando empieza un subagente** — abre el panel con el primer hijo.
+- **No abrir en ventanas estrechas** — no abrir solo cuando la ventana es pequeña.
+- **Mostrar la tira de subagentes encima del composer** — muestra u oculta la tira de `composer.before` (activada por
+  defecto).
+- **Mostrar el contador de subagentes en la barra de título** — muestra u oculta la insignia de `titlebar.end` (activada
+  por defecto).
 
 ## Cómo lee una sesión
 
 El plugin pide al servidor de OpenCode la sesión enrutada y sus hijas, y agrupa mensajes y partes por sesión. Un hijo
-es una sesión cuyo padre es el id de otra; el agente y el modelo salen del mensaje que lo lanzó. Los estados salen del
-último mensaje y sus partes: una parte sin terminar o una herramienta en marcha es **esperando**, un turno que sigue
-produciendo mensajes es **en marcha**, un mensaje final del asistente es **terminado** y una parte de error o una
-sesión marcada como fallida es **fallido**. Nada se deduce del nombre ni del texto de una tarea.
+es una sesión cuyo padre es el id de otra; el agente sale de los datos de la sesión. Los estados salen de la actividad en
+vivo y del resultado de la sesión: una sesión marcada como ocupada está **en curso**; al terminar, `succeeded` es
+**hecho**, `failed` es **error**, `interrupted` es **detenido** y cualquier otro es **inactivo**. La línea de actividad
+sale de los mensajes del asistente más recientes: una herramienta en marcha o en streaming, un bloque de razonamiento o
+un resumen de las herramientas usadas.
+
+Nada se deduce del nombre ni del texto de una tarea.
 
 ## Módulos
 
 | Archivo | Papel |
 | --- | --- |
-| `init.js` | Mitad de ventana: panel, página, comandos, ajustes, popover |
-| `family.js` | Lee el árbol de sesiones y sus mensajes |
-| `hierarchy.js` | Nodos, orden y estado de plegado |
-| `graph.js` | Disposición del grafo de tarjetas |
-| `view.js` | Las dos vistas |
-| `activity.js` | Actividad y tiempos por nodo |
-| `model.js` | Registros y normalización |
-| `text.js` | Ayudas de texto (títulos, previews, cortes por bytes) |
+| `init.js` | Mitad de ventana: panel, popover, diálogo, comandos, ajustes, slots |
+| `family.js` | Carga la familia de sesiones; estados en vivo, prompts, detalles de actividad y polling |
+| `hierarchy.js` | Cargador recursivo de sesiones con concurrencia acotada |
+| `graph.js` | Disposición de tarjetas, plegado y matemática de cámara |
+| `timeline.js` | Rondas, herramientas y tandas de la línea de tiempo |
+| `view.js` | Panel, vistas Árbol y Grafo, slots, popover de detalle y diálogo de prompt |
+| `activity.js` | Línea de actividad y vista previa de respuesta desde los mensajes del asistente |
+| `model.js` | Árbol de tareas, estados, estadísticas y ayudas de registros de sesión |
+| `text.js` | Ayudas de texto (recorte, limpieza de etiquetas, formato de tokens y duración) |
 
 ## Datos y privacidad
 
 El grafo se construye con la sesión que la app ya tiene abierta. El plugin guarda solo sus ajustes (vista, plegado,
-seguimiento, apertura automática, visibilidad de la tira y la insignia) en el store de plugins de Rune. No escribe archivos, no guarda historial y no envía
-nada a ningún sitio.
+auto-ajuste, apertura automática, ventanas estrechas, visibilidad de la tira y la insignia de título) en el store de
+plugins de OpenCode Desktop. No escribe archivos, no guarda historial y no envía nada a ningún sitio.
 
 ## Problemas
 
 - **El panel está vacío.** La sesión no tiene subagentes todavía, o la pestaña es un borrador. Abre una sesión cuyo
   agente haya llamado a `task` y los nodos aparecen según arrancan.
-- **No se abre solo.** Revisa **Open Tasks when a subagent starts** y, en ventana pequeña, **Don't open on narrow
-  windows**.
-- **Estado viejo tras actualizar.** Un plugin se carga al arrancar: dale a **Reload** en Settings › Extensions › Plugins.
-- **Errores.** Menú del plugin (⋯) › **Inspect** para ver su log y su heap, como en cualquier plugin de Rune.
+- **No se abre solo.** Revisa **Abrir Tareas cuando empieza un subagente** y, en ventana pequeña, **No abrir en
+  ventanas estrechas**.
+- **Estado viejo tras actualizar a mano.** Un plugin se carga al arrancar: dale a **Reload** en Settings › Extensions ›
+  Plugins.
+- **Errores.** Menú del plugin (⋯) › **Inspect** para ver su log y su heap, como en cualquier plugin de OpenCode Desktop.
 
 ## Licencia
 

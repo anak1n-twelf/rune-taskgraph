@@ -2,7 +2,7 @@
 
 # Task Graph
 
-**See what the agent is doing: the live subagent hierarchy of the session on screen, as a tree or a card graph.**
+**See what the agent is doing: the live subagent hierarchy of the session on screen, as a card graph, a tree or a timeline.**
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/anak1n-twelf/rune-taskgraph?label=release)](https://github.com/anak1n-twelf/rune-taskgraph/releases/latest)
@@ -21,7 +21,7 @@ It is a view, not a second runtime: no task queue, no extra agent, no database. 
 tool calls the OpenCode server already has, so what you see is what happened.
 
 - **Live.** Nodes appear when a subagent starts, change state while it works and settle when it ends.
-- **Two readings.** A tree for the shape of the work; a card graph for the content of each task.
+- **Three readings.** A card graph for the content of each task, a tree for the shape of the work and a timeline for what ran at once.
 - **Nothing to configure.** It follows the session in front of you, including a second window with its own session.
 
 ## Feature tour
@@ -33,22 +33,25 @@ tool calls the OpenCode server already has, so what you see is what happened.
 The panel lists the main session and every subagent under it, with the model that ran each one, the task it was given
 and the time it has taken. Parent and child are read from the session data, not guessed from names.
 
-### Two views, one state
+### Three views, one state
 
-**Tree** is for reading who delegates to whom; **cards** show each task with its model, its prompt preview and its
-state. Switching view keeps the selection, the scroll position and the fold state. The default view is a setting.
+**Graph** shows each task as a card with its model, its prompt preview and its state; **Tree** is for reading who
+delegates to whom; **Timeline** draws a bar per subagent from start to end with its tool calls marked inside.
+Switching view keeps the selection, the scroll position and the fold state. The default view is a setting.
 
 ### States that come from the session
 
-A node is **running** while its messages are still arriving, **waiting** while it holds a tool call, **done** when the
-last message is a final answer and **failed** when the turn ended with an error. Nothing is inferred from the text of a
-task. Each node also shows its token usage and elapsed time, so a stuck subagent is visible at a glance.
+A node is **running** while the session is busy, **done** when it settled as succeeded, **failed** when it failed,
+**stopped** when interrupted and **idle** otherwise; a subagent waiting for a permission or an answer shows **needs
+you** in amber and in the counts. Nothing is inferred from the text of a task. Each node also shows its token usage
+and elapsed time, so a stuck subagent is visible at a glance.
 
 ### Follows the session, and the window
 
-The plugin reads the routed session, so a second window shows its own graph. **Follow new tasks** keeps the newest node
-in view; **Fold completed** collapses finished branches so a long run stays readable. On a narrow window it does not open
-by itself, and it can open **Tasks** when a subagent starts if you want to watch from the first second.
+The plugin reads the routed session, so a second window shows its own graph. **Auto-fit the graph** re-fits when
+tasks appear or the panel resizes until you zoom, then pans new tasks into view; **Fold completed** collapses finished
+branches so a long run stays readable. On a narrow window it does not open by itself, and it can open **Tasks** when a
+subagent starts if you want to watch from the first second.
 
 ## Install
 
@@ -110,8 +113,10 @@ replace a junction (the development setup). Releases are public; if GitHub rate-
 | `taskgraph/init.js` | Window half: panel, page, commands, settings, popover |
 | `taskgraph/family.js` | Reads the session tree: parent links, agents, models and states |
 | `taskgraph/hierarchy.js` | Turns the session list into nodes, order and fold state |
-| `taskgraph/graph.js` · `view.js` | The two renderings: tree and card graph |
+| `taskgraph/graph.js` · `view.js` | The three renderings: card graph, tree and timeline |
+| `taskgraph/timeline.js` | Rounds, tool calls and batches of the timeline |
 | `taskgraph/activity.js` · `model.js` · `text.js` | Activity, records and text helpers |
+| `taskgraph/test/` | Node tests for the family loader, model, views, timeline and window host |
 | `dev/check.ps1` | Loads the plugin in an isolated Rune instance and prints what the host logs |
 | `dev/update.ps1` | Downloads the latest release, backs up and replaces the installed plugin |
 | `plugin.schema.json` | Schema for `plugin.toml` (editor hint) |
@@ -134,8 +139,9 @@ powershell -ExecutionPolicy Bypass -File dev/check.ps1 -Only taskgraph -Root "$e
 Use a different `-Root` per run. Add `-Exe D:/path/to/opencode-desktop.exe` for the daily build. The isolated instance
 replaces the OpenCode background service while it runs, so do not run it from inside the app you are using.
 
-There are no automated UI tests: load the plugin and look at the app. Every module is JavaScript for Rune dev-1391
-and later; every user-facing string goes in both locales.
+Run the Node suites with `node --test taskgraph/test/*.test.js`; they cover the family loader, model, views, timeline
+and window host. There are no automated UI tests: load the plugin and look at the app. Every module is JavaScript for
+Rune dev-1391 and later; every user-facing string goes in both locales.
 
 ## License
 

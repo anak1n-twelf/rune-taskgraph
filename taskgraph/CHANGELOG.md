@@ -1,5 +1,50 @@
 # Changelog
 
+## 0.6.1 - 2026-12-22
+
+- **The Tasks panel draws again.** The camera kept a reference to its panel while the panel kept a reference to its
+  camera, and the runtime refuses to store a circular value. Both are now kept apart.
+
+## 0.6.0 - 2026-12-22
+
+- **Never another session's graph.** Going from one session to another shows "Loading…" until its own subagents are in.
+  Before, the panel, the strip, the badge, `@task:` and **Summarize subagents** could use the previous session's.
+- **Quiet while the panel is closed.** Prompts and replies are read only while something shows them. **Summarize
+  subagents** reads what it needs when you choose it. Before, a session with 100 subagents cost hundreds of requests.
+- **The graph stays where you leave it.** Dragging a zoomed graph no longer jumps to a card, and Alt + wheel keeps the
+  point under the pointer in place on small graphs too. A subagent that appears while you drag is brought into view when
+  you let go.
+- **"Needs you" shows at once,** with the panel closed too, instead of at the next update.
+- **Solid cards.** Folded, finished and selected cards no longer let the grid or a theme's wallpaper through.
+- **Clearer colours.** The state reads as a tinted pill, each model has its own dot, and the card you are on carries the
+  theme's accent.
+- **Nothing gets lost in between.** A subagent created while the graph loads stays in it, a late answer no longer replaces
+  a newer one, and side chats are found however many sessions came after them.
+- **Lighter.** A drag moves the graph without rebuilding cards, header, strip or badge; long prompts are no longer walked
+  whole on every change; the timeline reads only what is new once a subagent ends; and the one-second clock runs only
+  while a running subagent is on screen.
+- **It opens for every real subagent,** also when an Evolve reviewer starts right after it.
+- **Changing the language** also changes the activity of each card.
+- Removed code that only a retired test build of OpenCode used.
+
+## 0.5.0 - Unreleased
+
+- **A button to the conversation.** The arrow on each card and tree row enters that subagent in the same tab, as a
+  press on it in the chat does: breadcrumb on top, `Esc` back to the main session, the graph still beside it. A press
+  on the card shows its detail, which has the same button. Side chat is no longer needed to read a subagent.
+- **Timeline, a third view.** A bar per subagent, from start to end, with its tool calls marked inside: what ran at the
+  same time, what was a pause, and which one ran alone while the others were done. Subagents started more than five
+  minutes apart get a section of their own, newest first, so a session left overnight stays readable. In a narrow panel
+  names sit above their bar, which takes the whole width. It works on past sessions too.
+- **The model of every node.** Cards, tree rows and the detail popover name the model each session runs with, by its
+  catalog name and variant (`DeepSeek V4.1 Flash · high`); the detail adds the provider. It replaces the
+  "Continuable" tag, which every subagent card repeated, and follows a session that switches model.
+- **Needs you.** A subagent waiting for a permission or an answer shows in amber and in the counts.
+- **Lighter on large families.** A card redraws only when its own data changes, long trees draw only the rows on
+  screen, and new subagents join the graph without reading the whole family again.
+- **Solid cards.** Folded, finished and selected cards no longer let the grid or a theme's wallpaper through.
+- **OpenCode Desktop package.** `opencode plugin add github:anak1n-twelf/rune-taskgraph#main` installs and updates it.
+
 ## 0.4.2 - 2026-12-18
 
 - **Smooth dragging on the official host.** Wheel and drag repaints now schedule with `task.defer` (at the end of

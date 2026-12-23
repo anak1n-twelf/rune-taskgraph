@@ -3,8 +3,8 @@
 Task graph is local code. It runs inside OpenCode Rune with the privileges of the user who launched the app.
 
 It reads the sessions and models the OpenCode server already exposes to the window, and stores its own settings (view,
-fold, follow, auto-open) in Rune's plugin store. It writes no files, starts no processes, opens no network connections
-of its own and edits no session.
+fold, auto-fit, auto-open, narrow-window and visibility switches) in Rune's plugin store. It writes no files, starts no
+processes, opens no network connections of its own and edits no session.
 
 Review the source before you install it. Do not install it into the application directory, and do not enable it both
 from the profile and from `--plugin-dir`.

@@ -1,6 +1,10 @@
 #:schema ../plugin.schema.json
 id = "taskgraph"
 name = "Task graph"
-version = "0.4.2"
+version = "0.6.1"
+license = "MIT"
 contract = "1.22"
 description = "Live subagent hierarchy of the session on screen, as a tree or a card graph."
+
+[[stores]]
+name = "view"
