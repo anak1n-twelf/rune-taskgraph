@@ -113,7 +113,7 @@ Nothing is inferred from the name of a task or from its text.
 | `family.js` | Loads the session family; live states, prompts, activity details and polling |
 | `hierarchy.js` | Recursive session loader with bounded concurrency |
 | `graph.js` | Card layout, folding and camera math |
-| `timeline.js` | Rounds, tool calls and batches of the timeline |
+| `timeline.js` | Rounds and batches of the timeline |
 | `view.js` | Panel, Tree and Graph renderings, slots, detail popover and prompt dialog |
 | `activity.js` | Activity line and reply preview from assistant messages |
 | `model.js` | Task tree, states, stats and session record helpers |

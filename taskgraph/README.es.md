@@ -115,7 +115,7 @@ Nada se deduce del nombre ni del texto de una tarea.
 | `family.js` | Carga la familia de sesiones; estados en vivo, prompts, detalles de actividad y polling |
 | `hierarchy.js` | Cargador recursivo de sesiones con concurrencia acotada |
 | `graph.js` | Disposición de tarjetas, plegado y matemática de cámara |
-| `timeline.js` | Rondas, herramientas y tandas de la línea de tiempo |
+| `timeline.js` | Rondas y tandas de la línea de tiempo |
 | `view.js` | Panel, vistas Árbol y Grafo, slots, popover de detalle y diálogo de prompt |
 | `activity.js` | Línea de actividad y vista previa de respuesta desde los mensajes del asistente |
 | `model.js` | Árbol de tareas, estados, estadísticas y ayudas de registros de sesión |

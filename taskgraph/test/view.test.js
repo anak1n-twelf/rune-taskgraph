@@ -79,6 +79,12 @@ const strings = (root) => {
   return out;
 };
 
+const helps = (root) => {
+  const out = [];
+  walk(root, (n) => typeof n.help === "string" && out.push(n.help));
+  return out;
+};
+
 for (const mode of ["graph", "tree", "time"]) {
   describe(mode, () => {
     test("a press on a subagent shows its detail; the arrow button opens its conversation", () => {
@@ -96,7 +102,9 @@ for (const mode of ["graph", "tree", "time"]) {
 
     test("every node names its model: the catalog's name, else the id, and nothing when unknown", () => {
       const { draw } = setup(mode);
-      const text = strings(draw("panel", { sessionId: "ses_0", width: 620, height: 800 }));
+      const root = draw("panel", { sessionId: "ses_0", width: 620, height: 800 });
+      // The timeline keeps the model in each row's tooltip, after the title.
+      const text = mode === "time" ? helps(root).map((s) => s.replace(/^Task \w+ · [^·]+ · /, "")) : strings(root);
       assert.ok(text.includes("DeepSeek V4.1 Flash · high"));
       assert.ok(text.includes("opus · medium"));
       assert.equal(text.filter((s) => / · (high|medium)$/.test(s)).length, 2);
@@ -133,16 +141,15 @@ describe("timeline", () => {
   };
   test("bars stay inside the panel at every width", () => {
     for (const width of [260, 360, 619, 620, 1000]) {
-      const { draw, family } = setup("time");
-      family.tools.ses_1 = { version: 1, calls: { a: [1500, 2500], b: [3990, undefined] } };
-      bars(draw("panel", { sessionId: "ses_0", width, height: 800 }), width >= 620 ? width - 32 - 210 - 104 : width - 32);
+      const { draw } = setup("time");
+      bars(draw("panel", { sessionId: "ses_0", width, height: 800 }), width >= 620 ? width - 32 - 210 - 156 : width - 32);
     }
   });
 
-  test("asks for the tool calls of the subagents it draws, never for the main session's", () => {
+  test("reads no tool calls: the rows do not show them", () => {
     const { draw, asked } = setup("time");
     draw("panel", { sessionId: "ses_0", width: 360, height: 800 });
-    assert.deepEqual(asked, ["ses_1", "ses_2"]);
+    assert.deepEqual(asked, []);
   });
 
   const fills = (root) => {

@@ -80,11 +80,3 @@ describe("batches", () => {
     assert.deepEqual([live.live, live.last], [true, undefined]);
   });
 });
-
-test("axis marks fall on round steps and leave room for their labels", () => {
-  assert.deepEqual(Timeline.ticks(14.45 * MIN, 280, 56).map((t) => t / MIN), [0, 5, 10]);
-  for (const span of [900, 40000, 14 * MIN, 200 * MIN, 90 * 24 * 60 * MIN]) {
-    assert.ok(Timeline.ticks(span, 280, 56).length <= 6, String(span));
-  }
-  assert.deepEqual(Timeline.ticks(0, 280, 56), [0]);
-});

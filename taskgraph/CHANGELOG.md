@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0 - 2026-12-25
+
+- **A quieter timeline.** Each session is one line of text and a thin bar. What ended is neutral, fainter if
+  it was stopped; colour is only for what runs, failed or needs you. Each batch says when it ran and
+  how many subagents it had, over a scale with only its start and end. Any state but done is written out. The grid,
+  the tool marks, the legend and the grey box are gone. State and model are in the row's tooltip and in the detail, and the arrow
+  to the conversation appears when you point at a row. The timeline no longer reads tool calls, so it opens lighter.
+
 ## 0.6.1 - 2026-12-22
 
 - **The Tasks panel draws again.** The camera kept a reference to its panel while the panel kept a reference to its
