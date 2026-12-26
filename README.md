@@ -70,15 +70,14 @@ when a subagent starts**.
 
 To disable it without uninstalling, use **Settings › Extensions › Plugins** (the switch turns off only the desktop UI;
 **Reload** reloads it after a failure). For a package install you can also add `-rune-taskgraph` to `"plugins"` in
-`opencode.jsonc` (the package name, not the manifest id `taskgraph`). A zip or copied folder is not a `"plugins"` entry:
-in testing neither `-taskgraph` nor `-rune-taskgraph` turned it off, so use the switch or remove the folder. Remove the
+`opencode.jsonc` (the package name, not the manifest id `taskgraph`). That entry does not turn
+off a zip or copied folder: use the switch or remove the folder. Remove the
 package with `opencode plugin remove github:anak1n-twelf/rune-taskgraph#main`.
 
 **Coming from a zip or a manual copy?** Remove it before installing the package: `%APPDATA%\rune-opencode\plugins\taskgraph`
-(zip), or the folder you copied or added to `"plugins"` in `opencode.jsonc` (manual install). With both a package and a
-local copy present, **Settings › Extensions › Plugins** listed the local copy as **Installed** with its folder path and
-showed no package row or `Duplicate plugin ID` error; the package card still appeared under **Available to all projects**.
-Remove the copy you do not use so it is clear which one runs.
+(zip), or the folder you copied or added to `"plugins"` in `opencode.jsonc` (manual install). If both are
+present, OpenCode loads the local copy without any error, and the package and its updates are not used until that copy
+is removed.
 
 ### Manual install (zip)
 
@@ -102,7 +101,7 @@ Source: https://github.com/anak1n-twelf/rune-taskgraph (branch main)
 
 1. Check for an old zip or manual copy: %APPDATA%\rune-opencode\plugins\taskgraph. If it is a junction or reparse
    point, stop and tell me: it is a development checkout. If it is a normal folder, stop and ask me before removing it;
-   with both present the Plugins page listed the local copy instead of the package row. Also check whether "plugins" in
+   while both exist, OpenCode loads that folder instead of the package. Also check whether "plugins" in
    %USERPROFILE%\.config\opencode\opencode.jsonc lists taskgraph by local path; if so, tell me.
 2. Run: opencode plugin add github:anak1n-twelf/rune-taskgraph#main
    If opencode is not on PATH, use the opencode CLI shipped with OpenCode Rune.

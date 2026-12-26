@@ -52,15 +52,13 @@ sesión con subagentes. El panel vive en la región lateral; **Abrir grafo de ta
 
 Para desactivarlo sin desinstalar, usa **Settings › Extensions › Plugins** (el interruptor apaga solo la UI de
 escritorio; **Reload** lo recarga tras un fallo). En una instalación de paquete también puedes añadir `-rune-taskgraph` a
-`"plugins"` en `opencode.jsonc` (el nombre del paquete, no el id del manifiesto `taskgraph`). Un zip o una carpeta
-copiada no es una entrada de `"plugins"`: en las pruebas ni `-taskgraph` ni `-rune-taskgraph` lo desactivaron, así que
-usa el interruptor o borra la carpeta.
+`"plugins"` en `opencode.jsonc` (el nombre del paquete, no el id del manifiesto `taskgraph`). Esa entrada no
+desactiva un zip ni una carpeta copiada: usa el interruptor o borra la carpeta.
 
 **¿Vienes de un zip o de una copia manual?** Bórrala antes de instalar el paquete: `%APPDATA%\rune-opencode\plugins\taskgraph`
-(zip), o la carpeta que copiaste o añadiste a `"plugins"` en `opencode.jsonc` (instalación manual). Con el paquete y una
-copia local presentes a la vez, **Settings › Extensions › Plugins** mostró la copia local como **Installed** con la ruta de
-su carpeta y no mostró ninguna fila del paquete ni el error `Duplicate plugin ID`; la tarjeta del paquete seguía
-apareciendo en **Available to all projects**. Borra la copia que no uses para que quede claro cuál se ejecuta.
+(zip), o la carpeta que copiaste o añadiste a `"plugins"` en `opencode.jsonc` (instalación manual). Si están las dos,
+OpenCode carga la copia local sin dar ningún error, y el paquete y sus actualizaciones no se usan hasta que quites esa
+copia.
 
 ### Instalación manual (zip o copia)
 
