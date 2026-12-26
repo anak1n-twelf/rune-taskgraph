@@ -1,0 +1,40 @@
+{
+  "name": "rune-taskgraph",
+  "version": "0.7.0",
+  "description": "Live subagent hierarchy of the session on screen, as a tree, a card graph or a timeline.",
+  "license": "MIT",
+  "author": "anak1n-twelf",
+  "homepage": "https://github.com/anak1n-twelf/rune-taskgraph#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/anak1n-twelf/rune-taskgraph.git"
+  },
+  "bugs": {
+    "url": "https://github.com/anak1n-twelf/rune-taskgraph/issues"
+  },
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "opencode-desktop",
+    "gui-plugin",
+    "subagents",
+    "task-graph",
+    "agents"
+  ],
+  "exports": {
+    "./gui-experimental": "./taskgraph/plugin.toml"
+  },
+  "files": [
+    "taskgraph",
+    "!taskgraph/test",
+    "!taskgraph/**/test",
+    "!taskgraph/**/*.test.*"
+  ],
+  "scripts": {
+    "verify": "node dev/verify.mjs",
+    "test": "node --test taskgraph/test/"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
