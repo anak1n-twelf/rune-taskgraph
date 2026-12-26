@@ -50,11 +50,15 @@ At the first start, OpenCode Desktop shows its trust card for the plugin: enable
 subagents. The panel is in the side region; **Open task graph** in the palette opens it (`Ctrl+Alt+Shift+T`).
 
 To disable it without uninstalling, use **Settings › Extensions › Plugins** (the switch turns off only the desktop UI;
-**Reload** reloads it after a failure), or add `-taskgraph` to `"plugins"` in `opencode.jsonc`.
+**Reload** reloads it after a failure). For a package install you can also add `-rune-taskgraph` to `"plugins"` in
+`opencode.jsonc` (the package name, not the manifest id `taskgraph`). A zip or copied folder is not a `"plugins"` entry:
+in testing neither `-taskgraph` nor `-rune-taskgraph` turned it off, so use the switch or remove the folder.
 
 **Coming from a zip or a manual copy?** Remove it before installing the package: `%APPDATA%\rune-opencode\plugins\taskgraph`
-(zip), or the folder you copied or added to `"plugins"` in `opencode.jsonc` (manual install). OpenCode rejects a second
-plugin with the same ID: the package shows `failed` with `Duplicate plugin ID` and does not load.
+(zip), or the folder you copied or added to `"plugins"` in `opencode.jsonc` (manual install). With both a package and a
+local copy present, **Settings › Extensions › Plugins** listed the local copy as **Installed** with its folder path and
+showed no package row or `Duplicate plugin ID` error; the package card still appeared under **Available to all projects**.
+Remove the copy you do not use so it is clear which one runs.
 
 ### Manual install (zip or copy)
 
