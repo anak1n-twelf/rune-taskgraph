@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **OpenCode Desktop package.** Root `package.json` (version 0.7.0) exports `./gui-experimental` so `opencode plugin add github:anak1n-twelf/rune-taskgraph#main` installs the plugin.
+- **Verification and release automation.** `dev/verify.mjs` checks the package, manifest, syntax, locales and that no fonts are bundled; CI runs it with the unit tests, and tagged releases build the zip and notes from this changelog.
+- **Docs and templates.** The root README, new Spanish README, SECURITY, CONTRIBUTING and the GitHub issue and PR templates now describe OpenCode Desktop, its package install and cross-platform support.
+
 ## 0.7.0 - 2026-12-25
 
 - **A quieter timeline.** Each session is one line of text and a thin bar. What ended is neutral, fainter if
