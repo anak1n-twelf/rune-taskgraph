@@ -18,6 +18,12 @@ $ErrorActionPreference = 'Stop'
 $exe = $Exe
 $pluginsRoot = Split-Path $PSScriptRoot -Parent
 
+$packageCheck = Join-Path $PSScriptRoot "check-package.mjs"
+if ((Test-Path $packageCheck) -and (Test-Path (Join-Path $pluginsRoot "package.json"))) {
+  & node $packageCheck
+  if ($LASTEXITCODE -ne 0) { throw "package.json check failed" }
+}
+
 $dir = $pluginsRoot
 if ($Only) {
   # A parent folder holding only the chosen plugins, as junctions.

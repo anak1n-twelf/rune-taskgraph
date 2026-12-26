@@ -46,19 +46,31 @@ Con `#main`, OpenCode Desktop comprueba actualizaciones al arrancar y cada 24 ho
 el plugin; si la nueva no carga, la anterior sigue funcionando. Sin `#main`, el plugin se queda en la versión instalada y
 `opencode plugin update` lo actualiza.
 
-Al primer arranque, OpenCode Desktop pide permiso para las capabilities que declara `plugin.toml`. Abre una sesión con
-subagentes. El panel vive en la región lateral; **Abrir grafo de tareas** en la paleta lo abre (`Ctrl+Alt+Shift+T`).
+Al primer arranque, OpenCode Desktop muestra su tarjeta de confianza para el plugin: activa **Task graph**. Abre una
+sesión con subagentes. El panel vive en la región lateral; **Abrir grafo de tareas** en la paleta lo abre
+(`Ctrl+Alt+Shift+T`).
 
 Para desactivarlo sin desinstalar, usa **Settings › Extensions › Plugins** (el interruptor apaga solo la UI de
 escritorio; **Reload** lo recarga tras un fallo), o añade `-taskgraph` a `"plugins"` en `opencode.jsonc`.
 
-Instalación manual: clona este repositorio dentro de `~/.config/opencode/plugins/` (en Windows:
-`%USERPROFILE%\.config\opencode\plugins\`), o añade su ruta local a `"plugins"` en `~/.config/opencode/opencode.jsonc`.
+**¿Vienes de un zip o de una copia manual?** Bórrala antes de instalar el paquete: `%APPDATA%\rune-opencode\plugins\taskgraph`
+(zip), o la carpeta que copiaste o añadiste a `"plugins"` en `opencode.jsonc` (instalación manual). OpenCode rechaza un
+segundo plugin con el mismo ID: el paquete aparece como `failed` con `Duplicate plugin ID` y no carga.
+
+### Instalación manual (zip o copia)
+
+Descarga `taskgraph-*.zip` de la [última versión publicada](https://github.com/anak1n-twelf/rune-taskgraph/releases/latest)
+y extráelo en `%APPDATA%\rune-opencode\plugins` (o en una carpeta pasada a `--plugin-dir`), de modo que
+`taskgraph/plugin.toml` quede dentro. Reinicia Rune y activa **Task graph** en **Settings › Extensions › Plugins**.
+`dev/update.ps1` actualiza solo esta copia zip; borra el paquete primero si cambias.
+
+También puedes clonar este repositorio y copiar `taskgraph/` en `~/.config/opencode/plugins/` (en Windows:
+`%USERPROFILE%\.config\opencode\plugins\`), o añadir su ruta local a `"plugins"` en `~/.config/opencode/opencode.jsonc`.
 
 ### Desinstalar
 
-Ejecuta `opencode plugin remove github:anak1n-twelf/rune-taskgraph#main`. En una instalación manual, borra la carpeta.
-No guarda datos fuera del store del plugin; desactivarlo deja ese store intacto.
+Ejecuta `opencode plugin remove github:anak1n-twelf/rune-taskgraph#main`. En una instalación zip o manual, borra la
+carpeta. No guarda datos fuera del store del plugin; desactivarlo deja ese store intacto.
 
 ## Compatibilidad
 

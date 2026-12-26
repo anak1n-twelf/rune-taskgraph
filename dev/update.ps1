@@ -1,11 +1,15 @@
 <#
 .SYNOPSIS
-  Installs or updates the Task graph plugin from its GitHub releases.
+  Updates a zip install of the Task graph plugin from its GitHub releases. Zip installs only.
 
 .DESCRIPTION
-  Rune does not update plugins; it only updates the app. This script downloads the latest release asset
-  (taskgraph-<version>.zip), backs up the installed folder, and replaces it. The plugin keeps its settings in Rune's
-  plugin store, outside the plugin folder, so they are never touched.
+  This script is for zip installs only: a taskgraph folder under %APPDATA%\rune-opencode\plugins. It downloads the
+  latest release asset (taskgraph-<version>.zip), backs up the installed folder, and replaces it. The plugin keeps its
+  settings in Rune's plugin store, outside the plugin folder, so they are never touched.
+
+  A package install (opencode plugin add github:anak1n-twelf/rune-taskgraph#main) lives in OpenCode's package cache
+  and is updated with `opencode plugin update`. This script refuses to run when the plugin is installed as a package
+  or when there is no zip folder to update, so it cannot create a second copy with the same plugin ID.
 
   It refuses to replace a junction (the development setup); update that checkout with git instead.
 
@@ -43,6 +47,34 @@ $id = "taskgraph"
 $target = Join-Path $PluginsDir $id
 $headers = @{ "User-Agent" = "rune-taskgraph-updater"; "Accept" = "application/vnd.github+json" }
 if ($Token) { $headers["Authorization"] = "Bearer $Token" }
+
+function Find-PackageCopies {
+  $caches = @()
+  if ($env:XDG_CACHE_HOME) { $caches += (Join-Path $env:XDG_CACHE_HOME "opencode\npm") }
+  if ($env:USERPROFILE) { $caches += (Join-Path $env:USERPROFILE ".cache\opencode\npm") }
+  if ($env:LOCALAPPDATA) { $caches += (Join-Path $env:LOCALAPPDATA "opencode\npm") }
+  $found = @()
+  foreach ($cache in ($caches | Select-Object -Unique)) {
+    if (-not (Test-Path $cache)) { continue }
+    Get-ChildItem $cache -Directory -ErrorAction SilentlyContinue | ForEach-Object {
+      Get-ChildItem $_.FullName -Directory -ErrorAction SilentlyContinue | ForEach-Object {
+        $manifest = Join-Path $_.FullName "node_modules\rune-taskgraph\taskgraph\plugin.toml"
+        if (Test-Path $manifest) { $found += (Split-Path (Split-Path $manifest -Parent) -Parent) }
+      }
+    }
+  }
+  return $found
+}
+
+$packageCopies = @(Find-PackageCopies)
+if ($packageCopies.Count -gt 0) {
+  throw ("Task graph is installed as a package (" + $packageCopies[0] + "). Update it with: opencode plugin update. " +
+    "This script is for zip installs only. To switch to a zip install, remove the package first: opencode plugin remove github:anak1n-twelf/rune-taskgraph#main")
+}
+if (-not (Test-Path $target)) {
+  throw ("No zip install found at $target. This script only updates a zip install; it never adds a second copy. " +
+    "For a package install use: opencode plugin add github:anak1n-twelf/rune-taskgraph#main")
+}
 
 function Get-InstalledVersion {
   $manifest = Join-Path $target "plugin.toml"

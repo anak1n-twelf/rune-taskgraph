@@ -46,20 +46,30 @@ With `#main`, OpenCode Desktop checks for updates at startup and every 24 hours,
 the plugin; if the new version fails to load, the previous one keeps working. Without `#main`, the plugin stays on the
 installed version and `opencode plugin update` updates it.
 
-At the first start, OpenCode Desktop asks permission for the capabilities declared in `plugin.toml`. Open a session with
+At the first start, OpenCode Desktop shows its trust card for the plugin: enable **Task graph**. Open a session with
 subagents. The panel is in the side region; **Open task graph** in the palette opens it (`Ctrl+Alt+Shift+T`).
 
 To disable it without uninstalling, use **Settings › Extensions › Plugins** (the switch turns off only the desktop UI;
 **Reload** reloads it after a failure), or add `-taskgraph` to `"plugins"` in `opencode.jsonc`.
 
-Manual install: clone this repository into `~/.config/opencode/plugins/` (Windows:
-`%USERPROFILE%\.config\opencode\plugins\`), or add its local path to `"plugins"` in
-`~/.config/opencode/opencode.jsonc`.
+**Coming from a zip or a manual copy?** Remove it before installing the package: `%APPDATA%\rune-opencode\plugins\taskgraph`
+(zip), or the folder you copied or added to `"plugins"` in `opencode.jsonc` (manual install). OpenCode rejects a second
+plugin with the same ID: the package shows `failed` with `Duplicate plugin ID` and does not load.
+
+### Manual install (zip or copy)
+
+Download `taskgraph-*.zip` from the [latest release](https://github.com/anak1n-twelf/rune-taskgraph/releases/latest) and
+extract it into `%APPDATA%\rune-opencode\plugins` (or a folder passed to `--plugin-dir`), so `taskgraph/plugin.toml` ends
+up inside it. Restart Rune and enable **Task graph** in **Settings › Extensions › Plugins**. `dev/update.ps1` updates
+this zip copy only; remove the package first if you switch.
+
+You can also clone this repository and copy `taskgraph/` into `~/.config/opencode/plugins/` (Windows:
+`%USERPROFILE%\.config\opencode\plugins\`), or add its local path to `"plugins"` in `~/.config/opencode/opencode.jsonc`.
 
 ### Uninstall
 
-Run `opencode plugin remove github:anak1n-twelf/rune-taskgraph#main`. For a manual install, delete the folder. It keeps
-no data outside the plugin store; disabling it leaves that store untouched.
+Run `opencode plugin remove github:anak1n-twelf/rune-taskgraph#main`. For a zip or manual install, delete the folder. It
+keeps no data outside the plugin store; disabling it leaves that store untouched.
 
 ## Compatibility
 

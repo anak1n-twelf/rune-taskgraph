@@ -55,16 +55,37 @@ subagent starts if you want to watch from the first second.
 
 ## Install
 
-1. Copy `taskgraph/` into your Rune plugins folder, **or** start Rune with `--plugin-dir` pointing at the folder that
-   contains it. Never both.
-   - Plugins folder: `%APPDATA%\rune-opencode\plugins\taskgraph`.
-   - Or the folder you passed to `--plugin-dir`.
-2. Restart Rune and open **Settings › Extensions › Plugins** to enable **Task graph**.
-3. Open a session with subagents and run **Open task graph** from the palette (`Ctrl+Alt+Shift+T`), or let it open
-   itself with **Open Tasks when a subagent starts**.
+```sh
+opencode plugin add github:anak1n-twelf/rune-taskgraph#main
+```
 
-Requirements: **Windows**, **OpenCode Rune 1.22+**. Full guide, module table and troubleshooting in
-[`taskgraph/README.md`](taskgraph/README.md).
+With `#main`, OpenCode Desktop checks for updates at startup and every 24 hours, installs the new version and reloads
+the plugin; if the new version fails to load, the previous one keeps working. Without `#main`, the plugin stays on the
+installed version and `opencode plugin update` updates it. The plugin is GUI only: it has no server part and declares
+no capabilities.
+
+At the first start, OpenCode Desktop shows its trust card for the plugin: enable **Task graph**. Open a session with
+subagents and run **Open task graph** from the palette (`Ctrl+Alt+Shift+T`), or let it open itself with **Open Tasks
+when a subagent starts**.
+
+To disable it without uninstalling, use **Settings › Extensions › Plugins** (the switch turns off only the desktop UI;
+**Reload** reloads it after a failure), or add `-taskgraph` to `"plugins"` in `opencode.jsonc`. Remove it with
+`opencode plugin remove github:anak1n-twelf/rune-taskgraph#main`.
+
+**Coming from a zip or a manual copy?** Remove it before installing the package: `%APPDATA%\rune-opencode\plugins\taskgraph`
+(zip), or the folder you copied or added to `"plugins"` in `opencode.jsonc` (manual install). OpenCode rejects a second
+plugin with the same ID: the package shows `failed` with `Duplicate plugin ID` and does not load.
+
+### Manual install (zip)
+
+Download `taskgraph-*.zip` from the [latest release](https://github.com/anak1n-twelf/rune-taskgraph/releases/latest) and
+extract it into `%APPDATA%\rune-opencode\plugins` (or any folder passed to `--plugin-dir`), so you end up with
+`%APPDATA%\rune-opencode\plugins\taskgraph\plugin.toml`. Restart Rune and enable **Task graph** in
+**Settings › Extensions › Plugins**. `dev/update.ps1` updates this zip copy only; do not enable it both from the
+profile and from `--plugin-dir`.
+
+Requirements: **OpenCode Rune 1.22+** (plugin contract 1.22); built and tested on **Windows**. Full guide, module table
+and troubleshooting in [`taskgraph/README.md`](taskgraph/README.md).
 
 ## Install with an agent
 
@@ -73,37 +94,34 @@ Copy this prompt into OpenCode (or any agent with shell access) on the Windows m
 ```text
 Install the Task graph plugin for OpenCode Rune on this Windows machine.
 
-Source: https://github.com/anak1n-twelf/rune-taskgraph (latest release)
-Target: %APPDATA%\rune-opencode\plugins\taskgraph
+Source: https://github.com/anak1n-twelf/rune-taskgraph (branch main)
 
-1. Read the latest release with the GitHub API. Pick the asset named taskgraph-*.zip and download it to a temp folder.
-2. Check that the zip contains taskgraph/plugin.toml and taskgraph/init.js, and read the version from plugin.toml.
-3. If the target exists and is a junction or reparse point, stop and tell me: that is a development checkout and I
-   should update it with git pull instead. Do not replace it.
-4. If the target exists as a normal folder, copy it to %APPDATA%\rune-opencode\plugin-backups\taskgraph-<timestamp> first.
-5. Replace the target with the taskgraph/ folder from the zip.
-6. Do not touch %USERPROFILE%\.config\opencode. Do not start, restart or reconfigure Rune.
-7. Report the installed version and tell me to reload: Settings > Extensions > Plugins > Task graph > Reload (or restart Rune).
+1. Check for an old zip or manual copy: %APPDATA%\rune-opencode\plugins\taskgraph. If it is a junction or reparse
+   point, stop and tell me: it is a development checkout. If it is a normal folder, stop and ask me before removing it;
+   the package fails with a duplicate plugin ID while it exists. Also check whether "plugins" in
+   %USERPROFILE%\.config\opencode\opencode.jsonc lists taskgraph by local path; if so, tell me.
+2. Run: opencode plugin add github:anak1n-twelf/rune-taskgraph#main
+   If opencode is not on PATH, use the opencode CLI shipped with OpenCode Rune.
+3. Do not edit other plugins or other entries in opencode.json. Do not start, restart or reconfigure Rune. Report the
+   installed version and tell me to enable Task graph when OpenCode Desktop shows its trust card, and to reload it in
+   Settings > Extensions > Plugins if needed.
 
-If anything fails, stop and show me the error. Do not delete anything outside the target and the backup folder.
+If anything fails, stop and show me the error.
 ```
 
-The agent needs PowerShell and network access; no admin rights.
+The agent needs network access; no admin rights.
 
 ## Updating
 
-Rune updates the app, not its plugins: a plugin is a folder the host reads at startup. A new release is installed by
-replacing the `taskgraph` folder and reloading (**Settings › Extensions › Plugins › Task graph › Reload**). From a
-checkout:
+With `#main`, OpenCode checks for updates at startup and every 24 hours, installs the newer commit and reloads the
+plugin; if the new version fails to load, the previous one keeps working. Without `#main`, run `opencode plugin update`.
+Settings live in OpenCode Desktop's plugin store, outside the package folder, so updates keep them. See the
+[changelog](taskgraph/CHANGELOG.md) for what changed.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File dev/update.ps1 -Check
-powershell -ExecutionPolicy Bypass -File dev/update.ps1
-```
-
-It downloads the latest release, backs up the installed folder, replaces it and prints the reload step. It refuses to
-replace a junction (the development setup). Releases are public; if GitHub rate-limits the API, set `GITHUB_TOKEN`
-(or pass `-Token`), or download the zip by hand from the Releases page.
+A zip install is updated with `dev/update.ps1` (zip installs only) or by replacing the `taskgraph` folder and reloading
+in **Settings › Extensions › Plugins › Task graph › Reload**. Remove one install before switching between zip and
+package. Releases are public; if GitHub rate-limits the API, set `GITHUB_TOKEN` (or pass `-Token`), or download the zip
+by hand from the Releases page.
 
 ## Repository layout
 
@@ -117,8 +135,10 @@ replace a junction (the development setup). Releases are public; if GitHub rate-
 | `taskgraph/timeline.js` | Rounds, tool calls and batches of the timeline |
 | `taskgraph/activity.js` · `model.js` · `text.js` | Activity, records and text helpers |
 | `taskgraph/test/` | Node tests for the family loader, model, views, timeline and window host |
-| `dev/check.ps1` | Loads the plugin in an isolated Rune instance and prints what the host logs |
-| `dev/update.ps1` | Downloads the latest release, backs up and replaces the installed plugin |
+| `dev/check.ps1` | Checks `package.json` and loads the plugin in an isolated Rune instance, printing what the host logs |
+| `dev/check-package.mjs` | Checks `package.json`: version, export targets and packaged runtime files |
+| `dev/update.ps1` | Downloads the latest release, backs up and replaces a zip install (zip installs only) |
+| `package.json` | Root package for `opencode plugin add`: `exports` the GUI manifest (`./gui-experimental`) and a tight `files` list |
 | `plugin.schema.json` | Schema for `plugin.toml` (editor hint) |
 | `.github/` | Issue and PR templates |
 
@@ -139,9 +159,10 @@ powershell -ExecutionPolicy Bypass -File dev/check.ps1 -Only taskgraph -Root "$e
 Use a different `-Root` per run. Add `-Exe D:/path/to/opencode-desktop.exe` for the daily build. The isolated instance
 replaces the OpenCode background service while it runs, so do not run it from inside the app you are using.
 
-Run the Node suites with `node --test taskgraph/test/*.test.js`; they cover the family loader, model, views, timeline
-and window host. There are no automated UI tests: load the plugin and look at the app. Every module is JavaScript for
-Rune dev-1391 and later; every user-facing string goes in both locales.
+Run `node dev/check-package.mjs` to check the root package (`dev/check.ps1` runs it first), and the Node suites with
+`node --test taskgraph/test/*.test.js`; they cover the family loader, model, views, timeline and window host. There are no
+automated UI tests: load the plugin and look at the app. Every module is JavaScript for Rune dev-1391 and later; every
+user-facing string goes in both locales.
 
 ## License
 
