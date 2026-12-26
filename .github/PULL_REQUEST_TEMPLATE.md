@@ -4,7 +4,7 @@
 
 - [ ] Loaded the plugin in OpenCode Desktop and looked at the screen I changed
 - [ ] The change is JS only and parses with `node --check`
-- [ ] `node dev/verify.mjs` and `node --test taskgraph/test/` pass
+- [ ] `node dev/verify.mjs` and `node --test taskgraph/test/*.test.js` pass
 - [ ] New user-facing strings are in `taskgraph/locales/en.json` and `taskgraph/locales/es.json`
 - [ ] No real session ids, transcripts, credentials, or personal paths
 

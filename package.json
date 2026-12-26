@@ -32,7 +32,7 @@
   ],
   "scripts": {
     "verify": "node dev/verify.mjs",
-    "test": "node --test taskgraph/test/"
+    "test": "node --test taskgraph/test/*.test.js"
   },
   "engines": {
     "node": ">=20"

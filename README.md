@@ -145,11 +145,11 @@ Local checks:
 
 ```sh
 node dev/verify.mjs
-node --test taskgraph/test/
+node --test taskgraph/test/*.test.js
 ```
 
 `node dev/verify.mjs` checks the package, manifest, syntax, locales and that no fonts are bundled;
-`node --test taskgraph/test/` runs the unit tests in `taskgraph/test/`. With pnpm, `pnpm verify` and `pnpm test` run
+`node --test taskgraph/test/*.test.js` runs the unit tests in `taskgraph/test/`. With pnpm, `pnpm verify` and `pnpm test` run
 the same checks. CI runs both. To load the plugin in an isolated OpenCode Desktop instance and read what the host logs:
 
 ```powershell

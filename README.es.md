@@ -147,11 +147,11 @@ Comprobaciones locales:
 
 ```sh
 node dev/verify.mjs
-node --test taskgraph/test/
+node --test taskgraph/test/*.test.js
 ```
 
 `node dev/verify.mjs` comprueba el paquete, el manifiesto, la sintaxis, los locales y que no se empaquetan fuentes;
-`node --test taskgraph/test/` ejecuta los tests unitarios de `taskgraph/test/`. Con pnpm, `pnpm verify` y `pnpm test`
+`node --test taskgraph/test/*.test.js` ejecuta los tests unitarios de `taskgraph/test/`. Con pnpm, `pnpm verify` y `pnpm test`
 ejecutan las mismas comprobaciones. El CI ejecuta ambas. Para cargar el plugin en una instancia aislada de OpenCode
 Desktop y leer lo que registra el host:
 
