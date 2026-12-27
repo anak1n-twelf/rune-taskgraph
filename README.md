@@ -140,10 +140,11 @@ by hand from the Releases page.
 | `taskgraph/test/` | Node tests for the family loader, model, views, timeline and window host |
 | `dev/check.ps1` | Checks `package.json` and loads the plugin in an isolated Rune instance, printing what the host logs |
 | `dev/check-package.mjs` | Checks `package.json`: version, export targets and packaged runtime files |
+| `dev/verify.mjs` | Checks the manifest, module syntax and that both locales have the same keys |
 | `dev/update.ps1` | Downloads the latest release, backs up and replaces a zip install (zip installs only) |
 | `package.json` | Root package for `opencode plugin add`: `exports` the GUI manifest (`./gui-experimental`) and a tight `files` list |
 | `plugin.schema.json` | Schema for `plugin.toml` (editor hint) |
-| `.github/` | Issue and PR templates |
+| `.github/` | Issue and PR templates, CI, release and gitleaks workflows |
 
 ## Project docs
 
@@ -162,7 +163,8 @@ powershell -ExecutionPolicy Bypass -File dev/check.ps1 -Only taskgraph -Root "$e
 Use a different `-Root` per run. Add `-Exe D:/path/to/opencode-desktop.exe` for the daily build. The isolated instance
 replaces the OpenCode background service while it runs, so do not run it from inside the app you are using.
 
-Run `node dev/check-package.mjs` to check the root package (`dev/check.ps1` runs it first), and the Node suites with
+Run `node dev/check-package.mjs` to check the root package (`dev/check.ps1` runs it first), `node dev/verify.mjs` for the
+manifest, syntax and locales, and the Node suites with
 `node --test taskgraph/test/*.test.js`; they cover the family loader, model, views, timeline and window host. There are no
 automated UI tests: load the plugin and look at the app. Every module is JavaScript for Rune dev-1391 and later; every
 user-facing string goes in both locales.
