@@ -77,6 +77,25 @@ describe("camera", () => {
     assert.ok(Math.abs((at.y - p1.top) / k1 - (at.y - p0.top) / k0) < 1.5, "y moved");
   });
 
+  test("Alt + wheel at x or y = 0 zooms at that edge, not the viewport centre", async () => {
+    for (const at of [{ x: 0, y: 120 }, { x: 120, y: 0 }, { x: 0, y: 0 }]) {
+      const h = await opened(1);
+      let root = h.drawPanel(SIZE);
+      press(root, "Zoom out");
+      root = await redraw(h);
+      press(root, "Zoom out");
+      root = await redraw(h);
+      const k0 = zoomOf(root) / 100;
+      const p0 = layer(root);
+      surface(root).onScroll({ alt: true, dx: 0, dy: -100, ...at });
+      root = await redraw(h);
+      const p1 = layer(root);
+      const k1 = Math.exp(-0.15) * k0;
+      assert.ok(Math.abs((at.x - p1.left) / k1 - (at.x - p0.left) / k0) < 1.5, "x moved at " + JSON.stringify(at));
+      assert.ok(Math.abs((at.y - p1.top) / k1 - (at.y - p0.top) / k0) < 1.5, "y moved at " + JSON.stringify(at));
+    }
+  });
+
   test("a card that appears during a drag is brought into view after the release", async () => {
     const h = await opened(2);
     let root = await drag(h, -400, -500);
@@ -90,6 +109,22 @@ describe("camera", () => {
     assert.ok(strings(root).includes("Fresh"));
     assert.notDeepEqual(layer(root), before);
   });
+});
+
+test("a resize inside one 8pt bucket still derives the layout for the exact width", async () => {
+  const sessions = [session("m")].concat(Array.from({ length: 4 }, (_, i) => session("s" + i, "m")));
+  const h = createWindow({ sessions, routed: "m", panel: "visible" });
+  h.drawPanel({ width: 537, height: 800 });
+  await h.run(1);
+  const at537 = zoomOf(h.drawPanel({ width: 537, height: 800 }));
+  const at538 = zoomOf(h.drawPanel({ width: 538, height: 800 }));
+  // A fresh render at 538 gives the layout the exact width calls for.
+  const fresh = createWindow({ sessions, routed: "m", panel: "visible" });
+  fresh.drawPanel({ width: 538, height: 800 });
+  await fresh.run(1);
+  const direct538 = zoomOf(fresh.drawPanel({ width: 538, height: 800 }));
+  assert.ok(at537 !== direct538, "the layout changes across this threshold");
+  assert.equal(at538, direct538, "a 1pt resize must not keep the old layout");
 });
 
 describe("what a frame costs", () => {

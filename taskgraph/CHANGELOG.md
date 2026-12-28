@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.1 - 2026-12-28
+
+### Fixed
+
+- Zooming with the wheel at the very edge of the graph zooms there, not at the centre.
+- The layout follows small changes of width.
+
+### Changed
+
+- Large graphs fold finished branches with less work.
+
 ## 0.7.0 - 2026-12-25
 
 - **A quieter timeline.** Each session is one line of text and a thin bar. What ended is neutral, fainter if

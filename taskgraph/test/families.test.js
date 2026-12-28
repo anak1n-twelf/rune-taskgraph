@@ -244,7 +244,6 @@ describe("a panel on the tab's root while its subagent is on screen", () => {
     await h.run(2);
     assert.equal(h.count("archived="), 2);
     assert.equal(h.count("cursor="), 2);
-    assert.equal(h.count("archived=") + h.count("cursor="), 4);
     h.requests.length = 0;
     for (const id of ["a1", "a0", "a1"]) {
       h.routed = id;
