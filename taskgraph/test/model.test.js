@@ -158,3 +158,18 @@ describe("graph", () => {
     assert.equal(Graph.fitView({ width: 100000, height: 100000 }, { width: 300, height: 300 }), 0.4);
   });
 });
+
+describe("a script's own calls", () => {
+  const script = (state) => ({ type: "assistant", content: [{ type: "tool", name: "execute", state }] });
+  const calls = [{ tool: "search", status: "completed" }, { tool: "read", status: "completed" }, { tool: "read", status: "completed" }, { tool: "edit", status: "error" }];
+
+  test("a finished script counts as what it called", () => {
+    assert.deepEqual(Activity.read([script({ status: "completed", metadata: { toolCalls: calls } })]).done, ["read", "edit"]);
+  });
+
+  test("a script without a list counts as a command", () => {
+    assert.deepEqual(Activity.read([script({ status: "completed", metadata: { jobID: "job_1" } })]).done, ["run"]);
+    assert.deepEqual(Activity.read([script({ status: "completed" })]).done, ["run"]);
+    assert.equal(Activity.read([script({ status: "running", input: {}, metadata: {} })]).work.category, "run");
+  });
+});

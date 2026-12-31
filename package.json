@@ -1,6 +1,6 @@
 {
   "name": "rune-taskgraph",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "description": "Live subagent hierarchy of the session on screen, as a tree, a card graph or a timeline.",
   "license": "MIT",
   "author": "anak1n-twelf",

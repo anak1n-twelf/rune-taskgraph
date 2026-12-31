@@ -123,6 +123,19 @@ Activity.isAttention = function isAttention(status) {
   return status === "waiting-permission" || status === "waiting-question";
 };
 
+/**
+ * The tools one call used, by name. OpenCode runs most calls inside an `execute` script, whose metadata lists them once
+ * it ends; a script that still runs, went to the background or called nothing counts as itself. Its `search` only looks
+ * up which tools exist, so it is left out.
+ */
+Activity.toolsOf = function toolsOf(part) {
+  const name = String(part.name ?? "");
+  const metadata = label(name) === "execute" && isTable(part.state) ? part.state.metadata : undefined;
+  const calls = isTable(metadata) ? listOf(metadata.toolCalls) : [];
+  const names = calls.filter((call) => isTable(call) && typeof call.tool === "string" && call.tool !== "search").map((call) => call.tool);
+  return names.length > 0 ? names : [name];
+};
+
 /** What `read` returns for a session without assistant messages. */
 Activity.NOTHING = Object.freeze({ preview: "", work: undefined, done: Object.freeze([]) });
 
@@ -176,12 +189,14 @@ Activity.read = function read(messages) {
   for (const message of assistants) {
     for (const part of listOf(message.content)) {
       if (part.type === "tool") {
-        const category = Activity.categoryOf(String(part.name ?? ""));
-        if (counts[category] === undefined) {
-          order.push(category);
-          counts[category] = 0;
+        for (const name of Activity.toolsOf(part)) {
+          const category = Activity.categoryOf(name);
+          if (counts[category] === undefined) {
+            order.push(category);
+            counts[category] = 0;
+          }
+          counts[category] += 1;
         }
-        counts[category] += 1;
       }
     }
   }

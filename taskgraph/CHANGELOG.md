@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.2 - 2026-12-31
+
+- A finished subagent that worked through scripts says what it did in them (read, searched, edited), not just that it ran
+  commands.
+
 ## 0.7.1 - 2026-12-28
 
 ### Fixed
